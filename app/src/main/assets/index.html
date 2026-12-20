@@ -252,13 +252,16 @@ const KEY = 'missile-forge-v1';
 
 /* ---------- design data ---------- */
 const TIERS = [
-  { lv: 0,  name: 'Starter rocket',        thrust: 1.00, glide: 1.0, turn: 55, drag: 1.0,  len: 3.6, r: .38 },
-  { lv: 7,  name: 'Finned rocket',         thrust: 1.12, glide: 1.0, turn: 60, drag: .92,  len: 5.0, r: .42 },
-  { lv: 14, name: 'Two-stage rocket',      thrust: 1.26, glide: 1.0, turn: 64, drag: .85,  len: 6.4, r: .46 },
-  { lv: 21, name: 'Long-range rocket',     thrust: 1.40, glide: 1.0, turn: 68, drag: .78,  len: 7.4, r: .48 },
-  { lv: 28, name: 'Winged cruise missile', thrust: 1.55, glide: .82, turn: 72, drag: .72,  len: 7.0, r: .48 },
-  { lv: 36, name: 'Heavy booster rocket',  thrust: 1.72, glide: 1.0, turn: 70, drag: .66,  len: 8.0, r: .50 },
-  { lv: 44, name: 'Hypersonic glider',     thrust: 1.90, glide: .72, turn: 80, drag: .60,  len: 8.5, r: .50 }
+  { lv: 0,  d: 'starter',   name: 'Starter rocket',        thrust: 1.00, glide: 1.0, turn: 55, drag: 1.0,  len: 3.6, r: .38 },
+  { lv: 5,  d: 'finned',    name: 'Finned rocket',         thrust: 1.10, glide: 1.0, turn: 59, drag: .93,  len: 5.0, r: .42 },
+  { lv: 10, d: 'twostage',  name: 'Two-stage rocket',      thrust: 1.20, glide: 1.0, turn: 62, drag: .87,  len: 6.4, r: .46 },
+  { lv: 15, d: 'longrange', name: 'Long-range rocket',     thrust: 1.31, glide: 1.0, turn: 66, drag: .82,  len: 7.4, r: .48 },
+  { lv: 20, d: 'ramjet',    name: 'Ramjet missile',        thrust: 1.42, glide: .9,  turn: 70, drag: .77,  len: 7.2, r: .50 },
+  { lv: 25, d: 'cruise',    name: 'Winged cruise missile', thrust: 1.54, glide: .82, turn: 72, drag: .72,  len: 7.0, r: .48 },
+  { lv: 30, d: 'twin',      name: 'Twin-booster rocket',   thrust: 1.66, glide: 1.0, turn: 70, drag: .68,  len: 7.8, r: .50 },
+  { lv: 36, d: 'heavy',     name: 'Heavy booster rocket',  thrust: 1.80, glide: 1.0, turn: 70, drag: .64,  len: 8.0, r: .50 },
+  { lv: 42, d: 'glider',    name: 'Hypersonic glider',     thrust: 1.95, glide: .72, turn: 80, drag: .60,  len: 8.5, r: .50 },
+  { lv: 48, d: 'plasma',    name: 'Plasma lance',          thrust: 2.15, glide: .7,  turn: 86, drag: .55,  len: 9.0, r: .48 }
 ];
 const tierOf = l => { let t = 0; TIERS.forEach((x, i) => { if (l >= x.lv) t = i; }); return t; };
 const CARDS = [
@@ -285,7 +288,7 @@ function fromSave(s) {
   if (typeof s.best === 'number' && !o.bests.desert) o.bests.desert = { d: s.best, x: s.bestX || 0 };
   if (s.cleared && !(o.unlocked > 0)) o.unlocked = 1;
   delete o.best; delete o.bestX; delete o.cleared;
-  o.unlocked = clamp(o.unlocked | 0, 0, 3); o.world = clamp(o.world | 0, 0, o.unlocked);
+  o.unlocked = clamp(o.unlocked | 0, 0, WORLDS.length - 1); o.world = clamp(o.world | 0, 0, o.unlocked);
   if (!o.pid) o.pid = genPid(); if (!o.created) o.created = Date.now();
   return o;
 }
@@ -375,8 +378,16 @@ const WORLDS = [
   { id: 'tropics', name: 'Tropics', finish: 11500, mult: 2.4, padY: 4, sky: ['#2c8de6', '#8fd0f5', '#dcf3f2'], fog: 0xd8eff0, fogN: 520, fogF: 2500, hemi: [0xdff2ff, 0x6f9a5a, .85], sun: [0xfff4dc, 1.0], water: 0x1690ad, wOp: .9,
     targets: [['p1', 'boat', 20, 480], ['p2', 'sam', 60, 950], ['p3', 'radar', -80, 1900], ['p4', 'heli', 40, 2800], ['p5', 'depot', -60, 3700], ['p6', 'ship', -20, 4200], ['p7', 'airbase', 70, 4700], ['p8', 'boat', 30, 6200], ['p9', 'carrier', -10, 7150], ['p10', 'sam', 80, 7600], ['p11', 'awacs', 0, 8300], ['p12', 'sub', 0, 9050], ['p13', 'radar', 50, 9500], ['p14', 'hq', -10, 11350]] },
   { id: 'night', name: 'Night city', finish: 14000, mult: 3.5, padY: 2, night: true, sky: ['#04060d', '#0c1636', '#2a2c5a'], fog: 0x191f45, fogN: 300, fogF: 1900, hemi: [0x5a6b9a, 0x1a1a24, .4], sun: [0x9fb4ff, .5], water: 0x0d2236, wOp: .95,
-    targets: [['n1', 'tank', -10, 600], ['n2', 'sam', 30, 1300], ['n3', 'radar', -40, 2000], ['n4', 'depot', 60, 2800], ['n5', 'plant', -70, 3500], ['n6', 'boat', 0, 4140], ['n7', 'sam', -20, 4900], ['n8', 'heli', 40, 5800], ['n9', 'hq', 0, 6800], ['n10', 'sam', 30, 7800], ['n11', 'awacs', 0, 8500], ['n12', 'depot', -50, 10200], ['n13', 'plant', 60, 11200], ['n14', 'sam', -30, 12300], ['n15', 'hq', -10, 13700]] }
+    targets: [['n1', 'tank', -10, 600], ['n2', 'sam', 30, 1300], ['n3', 'radar', -40, 2000], ['n4', 'depot', 60, 2800], ['n5', 'plant', -70, 3500], ['n6', 'boat', 0, 4140], ['n7', 'sam', -20, 4900], ['n8', 'heli', 40, 5800], ['n9', 'hq', 0, 6800], ['n10', 'sam', 30, 7800], ['n11', 'awacs', 0, 8500], ['n12', 'depot', -50, 10200], ['n13', 'plant', 60, 11200], ['n14', 'sam', -30, 12300], ['n15', 'hq', -10, 13700]] },
+  { id: 'canyon', name: 'Red Canyon', finish: 16000, mult: 4.5, padY: 4, sky: ['#3a86d4', '#a9d3ef', '#f3cfa8'], fog: 0xefc9a4, fogN: 520, fogF: 2600, hemi: [0xdcecff, 0xb0603a, .85], sun: [0xffe8c8, 1.0], water: 0x2f7f8f, wOp: .9,
+    targets: [['c1', 'truck', 0, 800], ['c2', 'tank', 20, 1700], ['c3', 'sam', 125, 2500], ['c4', 'radar', -115, 3300], ['c5', 'heli', 0, 4200], ['c6', 'depot', 20, 5200], ['c7', 'sam', -125, 6100], ['c8', 'tower', 0, 7000], ['c9', 'tank', -15, 7900], ['c10', 'hq', 135, 8900], ['c11', 'sam', 0, 9800], ['c12', 'awacs', 0, 10800], ['c13', 'radar', 125, 11800], ['c14', 'sam', -10, 12800], ['c15', 'depot', 0, 13800], ['c16', 'hq', 0, 15300]] },
+  { id: 'alpine', name: 'Alpine Valley', finish: 18000, mult: 6, padY: 9, sky: ['#2f7fd6', '#a5cff0', '#e6eef4'], fog: 0xdde7ef, fogN: 500, fogF: 2600, hemi: [0xe4f0ff, 0x4f6a3c, .85], sun: [0xfff6e6, .95], water: 0x1d5a70, wOp: .92,
+    targets: [['l1', 'truck', 0, 700], ['l2', 'radar', 60, 1600], ['l3', 'boat', 0, 3400], ['l4', 'sam', -40, 4500], ['l5', 'heli', 30, 5600], ['l6', 'research', -50, 6800], ['l7', 'plant', 60, 8000], ['l8', 'boat', 0, 9800], ['l9', 'sam', 20, 11200], ['l10', 'tower', -30, 12400], ['l11', 'awacs', 0, 13300], ['l12', 'depot', 50, 14200], ['l13', 'boat', 0, 15500], ['l14', 'sam', -20, 16500], ['l15', 'hq', 0, 17700]] },
+  { id: 'mars', name: 'Mars', finish: 26000, mult: 8, padY: 8, noWater: true, g: 3.7, drag: .5, sky: ['#b8744a', '#dca57c', '#f0cfaa'], fog: 0xe3b48c, fogN: 450, fogF: 2600, hemi: [0xffe2c4, 0x7a3a22, .85], sun: [0xfff0dc, 1.0], water: 0x000000, wOp: 0,
+    targets: [['m1', 'truck', 0, 900], ['m2', 'research', 40, 2200], ['m3', 'radar', -50, 3600], ['m4', 'sam', 30, 5000], ['m5', 'depot', -40, 6500], ['m6', 'tower', 50, 8000], ['m7', 'sam', -30, 9500], ['m8', 'hq', 40, 11000], ['m9', 'research', -60, 12600], ['m10', 'sam', 20, 14000], ['m11', 'plant', -50, 15600], ['m12', 'radar', 60, 17200], ['m13', 'sam', -20, 18800], ['m14', 'depot', 30, 20200], ['m15', 'hq', 0, 21600], ['m16', 'research', 20, 24000]] }
 ];
+const tX = (x, z) => W.id === 'canyon' ? x + WD.xc(z) : x;
+function buckets(list) { const b = {}; list.forEach(p => { const a = Math.floor((p.z - p.r * 3) / 200), c = Math.floor((p.z + p.r * 3) / 200); for (let k = a; k <= c; k++) (b[k] = b[k] || []).push(p); }); return z => b[Math.floor(z / 200)] || []; }
 const SEA_T = ['sub', 'ship', 'carrier', 'rig', 'boat'];
 let W = WORLDS[0], WI = 0, FIN = 6500, rawH = null, PADS = [], WD = {};
 
@@ -430,8 +441,40 @@ function prepWorld() {
       return y + hl;
     };
   }
+  if (W.id === 'canyon') {
+    const xc = z => 110 * Math.sin(z / 900) + 55 * Math.sin(z / 370), wc = z => 58 + 24 * Math.sin(z / 610 + .5); WD.xc = xc;
+    rawH = (x, z) => {
+      const d = Math.abs(x - xc(z)), w = wc(z);
+      let top = 78 + 26 * vnoise(x * .006, z * .006); const m = vnoise(x * .012 + 9, z * .012); if (m > .7) top += 45 * ss((m - .7) / .05);
+      const t = ss((d - w) / 34), st = (Math.floor(t * 4) + ss(((t * 4) % 1 - .65) / .35)) / 4;
+      let fl = 4 + vnoise(x * .05, z * .05) * 1.5; if (d < w * .32) fl -= 8 * (1 - d / (w * .32));
+      return fl + (top - fl) * Math.min(1, st);
+    };
+  }
+  if (W.id === 'alpine') {
+    const MT = [];
+    for (let z = -300; z < FIN + 900; z += 120) for (const sd of [-1, 1]) MT.push({ x: sd * (240 + rnd() * 300), z: z + rnd() * 80, r: 120 + rnd() * 90, h: 150 + rnd() * 190 });
+    for (let i = 0; i < 46; i++) MT.push({ x: (rnd() - .5) * 360, z: 600 + rnd() * (FIN - 900), r: 50 + rnd() * 60, h: 25 + rnd() * 55 });
+    const q = buckets(MT), lakes = [[3000, 3800], [9000, 10500], [15000, 16000]];
+    rawH = (x, z) => {
+      let y = 9 + 7 * vnoise(x * .01, z * .01); for (const p of q(z)) y += gauss(x, z, p);
+      for (const [a, b] of lakes) { const m = Math.min(ss((z - a) / 90), ss((b - z) / 90)) * (1 - ss((Math.abs(x) - 190) / 70)); if (m > 0) y = y * (1 - m) - 9 * m; }
+      return y;
+    };
+  }
+  if (W.id === 'mars') {
+    const CR = []; for (let i = 0; i < 70; i++) CR.push({ x: (rnd() - .5) * 1300, z: 300 + rnd() * (FIN + 500), r: 40 + rnd() * 120 });
+    CR.forEach(c => { c.dep = c.r * (.25 + rnd() * .2); c.r0 = c.r; c.r = c.r * 1.5; });
+    const q = buckets(CR);
+    rawH = (x, z) => {
+      let y = 10 + 3 * Math.sin(x * .03 + z * .02) + 2 * Math.sin(z * .05 - x * .015) + 6 * vnoise(x * .004, z * .004);
+      const m = vnoise(x * .006 + 3, z * .006); if (m > .72) y += 55 * ss((m - .72) / .04);
+      for (const c of q(z)) { const d = Math.hypot(x - c.x, z - c.z), R = c.r0; if (d > R * 1.6) continue; if (d < R) y -= c.dep * (1 - (d / R) * (d / R)); y += c.dep * .45 * Math.exp(-Math.pow((d - R) / (R * .22), 2)); }
+      return Math.max(2, y);
+    };
+  }
   PADS = [];
-  W.targets.forEach(([id, type, x, z]) => { if (!SEA_T.includes(type) && type !== 'awacs') { const r = { airbase: 70, plant: 40, depot: 24, hq: 22, research: 22 }[type] || 14; PADS.push({ x, z, r, py: Math.max(2, rawH(x, z)), a: type === 'airbase' }); } });
+  W.targets.forEach(([id, type, x0, z]) => { const x = tX(x0, z); if (!SEA_T.includes(type) && type !== 'awacs') { const r = { airbase: 70, plant: 40, depot: 24, hq: 22, research: 22 }[type] || 14; PADS.push({ x, z, r, py: Math.max(2, rawH(x, z)), a: type === 'airbase' }); } });
 }
 function H(x, z) {
   let y = rawH(x, z);
@@ -459,8 +502,19 @@ function terrColor(x, y, z, c) {
     else if (y > 70) { c.setHex(0x6b5a52); tc2.setHex(0x3a2f2c); c.lerp(tc2, Math.min(1, (y - 70) / 70)); }
     else if (y > 14) { c.setHex(0x2f7d32); tc2.setHex(0x245f2a); c.lerp(tc2, Math.min(1, (y - 14) / 40)); }
     else { c.setHex(0x5aa83d); tc2.setHex(0x3f8f37); c.lerp(tc2, (y - 2.6) / 11.4); }
-  } else {
+  } else if (id === 'night') {
     if (y < -1) c.setHex(0x101820); else if (y > 8) { c.setHex(0x24302a); } else c.setHex(0x2b2e36);
+  } else if (id === 'canyon') {
+    if (y < 1) c.setHex(0x8a6a48); else if (y < 9) c.setHex(0xd8a76a);
+    else { c.setHex([0xc4643a, 0xd98a4f, 0xa9512e, 0xe0a165][Math.floor(y / 9) % 4]); if (y > 100) { tc2.setHex(0xe8b77e); c.lerp(tc2, .35); } }
+  } else if (id === 'alpine') {
+    if (y < -1) c.setHex(0x3c5a4a); else if (y < 3) c.setHex(0xa89a72);
+    else if (y > 150) c.setHex(0xf3f6f8); else if (y > 110) { c.setHex(0x8a8a84); tc2.setHex(0xe8eef2); c.lerp(tc2, (y - 110) / 40); }
+    else if (y > 40) { c.setHex(0x4b6b3c); tc2.setHex(0x7d7a6e); c.lerp(tc2, (y - 40) / 70); }
+    else { c.setHex(0x78a64e); tc2.setHex(0x5a8a40); c.lerp(tc2, (y - 3) / 37); }
+  } else {
+    const n = vnoise(x * .02, z * .02); c.setHex(0xc0602f); tc2.setHex(0xd88a55); c.lerp(tc2, n);
+    if (y < 7) { tc2.setHex(0x7e3a20); c.lerp(tc2, Math.min(1, (7 - y) / 5)); } if (y > 50) { tc2.setHex(0xc97a4a); c.lerp(tc2, .5); }
   }
   c.offsetHSL(0, 0, v);
 }
@@ -481,7 +535,7 @@ function buildWorld(i) {
   $('sky').style.background = 'linear-gradient(' + W.sky[0] + ' 0%,' + W.sky[1] + ' 52%,' + W.sky[2] + ' 100%)';
   $('moon').classList.toggle('hide', !W.night);
   /* terrain */
-  const len = FIN + 1100, sz = Math.round(len / 11);
+  const len = FIN + 1100, sz = Math.round(len / Math.max(11, len / 1700));
   const tg = new THREE.PlaneGeometry(1400, len, 120, sz); tg.rotateX(-Math.PI / 2); tg.translate(0, 0, len / 2 - 300);
   const p = tg.attributes.position, col = new Float32Array(p.count * 3);
   for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), y = H(x, z); p.setY(k, y); terrColor(x, y, z, tc); col[k * 3] = tc.r; col[k * 3 + 1] = tc.g; col[k * 3 + 2] = tc.b; }
@@ -489,16 +543,17 @@ function buildWorld(i) {
   const tm = new THREE.Mesh(tg, new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 0, specular: 0x000000 })); tm.receiveShadow = true; g.add(tm);
   const wg = new THREE.PlaneGeometry(7000, len + 6000); wg.rotateX(-Math.PI / 2);
   const water = new THREE.Mesh(wg, new THREE.MeshPhongMaterial({ color: W.water, transparent: true, opacity: W.wOp, shininess: 90, specular: W.night ? 0x5a6fa0 : 0x9fd6f0 }));
-  water.position.set(0, 0, len / 2 - 300); g.add(water);
+  water.position.set(0, 0, len / 2 - 300); water.visible = !W.noWater; g.add(water);
   /* decorations */
   seed = 500 + WI * 131;
   if (W.id === 'desert' || W.id === 'tropics') palms(g);
   if (W.id === 'tropics') jungle(g);
-  if (!W.night) clouds(g); else city(g);
+  if (W.id === 'alpine') pines(g);
+  if (W.night) city(g); else if (W.id !== 'mars') clouds(g);
   finishGate(g);
   if (W.night) { nightLight = new THREE.PointLight(0xffe2b0, 1.6, 70); nightLight.position.set(8, W.padY + 12, 6); g.add(nightLight); }
   /* targets */
-  TG = W.targets.map(([id, type, x, z]) => ({ id, type, x, z, sea: SEA_T.includes(type) }));
+  TG = W.targets.map(([id, type, x, z]) => ({ id, type, x: tX(x, z), z, sea: SEA_T.includes(type) }));
   TG.forEach(t => { buildTarget(t, g); if (S.dead.includes(t.id)) wreck(t); });
   if (truck) truck.position.y = H(0, 0);
   updTruck(0, true);
@@ -524,6 +579,18 @@ function jungle(g) {
   }
   tr.count = cr.count = n; g.add(tr, cr);
   const lava = new THREE.Mesh(new THREE.CircleGeometry(40, 20), new THREE.MeshBasicMaterial({ color: 0xff5a1a })); lava.rotation.x = -Math.PI / 2; lava.position.set(60, H(60, 5600) + 1, 5600); g.add(lava);
+}
+function pines(g) {
+  const N = 1400, tg = new THREE.CylinderGeometry(.3, .45, 3, 5); tg.translate(0, 1.5, 0);
+  const cg = new THREE.ConeGeometry(3, 8, 7); cg.translate(0, 6.5, 0);
+  const tr = new THREE.InstancedMesh(tg, lam(0x5a3d26), N), cr = new THREE.InstancedMesh(cg, lam(0x24502e), N);
+  const o = new THREE.Object3D(); let n = 0;
+  for (let k = 0; k < 20000 && n < N; k++) {
+    const x = (rnd() - .5) * 1300, z = -200 + rnd() * (FIN + 700); if (Math.hypot(x, z) < 60) continue;
+    const y = H(x, z); if (y < 6 || y > 120) continue;
+    o.position.set(x, y - .3, z); o.rotation.set(0, rnd() * 6, 0); const s = .7 + rnd() * .9; o.scale.set(s, s * (.9 + rnd() * .5), s); o.updateMatrix(); tr.setMatrixAt(n, o.matrix); cr.setMatrixAt(n, o.matrix); n++;
+  }
+  tr.count = cr.count = n; g.add(tr, cr);
 }
 function clouds(g) {
   const cg = new THREE.IcosahedronGeometry(1, 0), cm = new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x6f7f8f, flatShading: true, shininess: 0, specular: 0x000000 });
@@ -707,7 +774,7 @@ function addErector(g, o) {
   }
   return { turn, pivot, rams, my, mz: .62 * L };
 }
-const VEH = ['pickup', 'truck6', 'truck8', 'truck8', 'tracked', 'semi', 'pad'];
+const VEH = ['pickup', 'truck6', 'truck6', 'truck8', 'truck8', 'tracked', 'tracked', 'semi', 'pad', 'pad'];
 const VNAME = { pickup: 'Light pickup launcher', truck6: '6x6 launcher truck', truck8: '8x8 heavy launcher', tracked: 'Tracked launcher', semi: 'Heavy transporter-erector', pad: 'Launch complex' };
 function mkLauncher(kind, r) {
   const M = lmats(), g = new THREE.Group(); let e, legs = [], size = 11;
@@ -826,7 +893,7 @@ function updTruck(dt, snap) {
 }
 
 /* ---------- missiles: seven distinct designs ---------- */
-const FLAME = [0xffa733, 0xffa733, 0xffb347, 0xff9d2e, 0xffc04d, 0xffd27a, 0x8fd3ff];
+const FLAME = { starter: 0xffa733, finned: 0xffa733, twostage: 0xffb347, longrange: 0xff9d2e, ramjet: 0xffcf6b, cruise: 0xffc04d, twin: 0xffd27a, heavy: 0xffd27a, glider: 0x8fd3ff, plasma: 0x7af7ff };
 const mm = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .42, metalness: .25 }, o || {}));
 function zc(g, rf, rb, len, m, zc0, seg) { const o = new THREE.Mesh(new THREE.CylinderGeometry(rf, rb, len, seg || 24), m); o.rotation.x = Math.PI / 2; o.position.z = zc0; g.add(o); return o; }
 function nose(g, r, len, m, z0, p, x, y) {
@@ -844,46 +911,61 @@ function flame(g, list, r, z, col, x, y) {
   const b = new THREE.Mesh(new THREE.ConeGeometry(r * .42, r * 4, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
   b.rotation.x = -Math.PI / 2; b.position.set(x || 0, y || 0, z - r * 2); g.add(b); a.visible = b.visible = false; list.push(a, b);
 }
-function mkMissile(t) {
-  const T = TIERS[t], g = new THREE.Group(), L = T.len, r = T.r, z0 = -L / 2, fl = [];
+function mkMissile(t, sub) {
+  const T = TIERS[t], D = T.d, g = new THREE.Group(), L = T.len, r = T.r, z0 = -L / 2, fl = [], FL = FLAME[D];
   const white = mm(0xf2f2ee), dark = mm(0x2a2c30, { roughness: .6 }), noz = mm(0x3a3a3a, { metalness: .6, roughness: .4 });
   const tail = (rr, x, y) => { const o = zc(g, rr * .75, rr * .92, .3, noz, z0 - .12); if (x || y) o.position.set(x, y, z0 - .12); };
-  if (t === 0) {
+  if (D === 'starter') {
     const red = mm(0xd94b3d); zc(g, r, r, L * .64, white, z0 + L * .32); nose(g, r, L * .3, red, z0 + L * .64, .9);
     zc(g, r * 1.03, r * 1.03, .22, red, z0 + L * .45); fins(g, 3, r, L * .26, L * .1, r * .75, L * .05, z0 + .02, red);
-    tail(r); flame(g, fl, r, z0 - .25, FLAME[t]);
-  } else if (t === 1) {
+    tail(r); flame(g, fl, r, z0 - .25, FL);
+  } else if (D === 'finned') {
     const blue = mm(0x2f63d6); zc(g, r, r, L * .66, white, z0 + L * .33); nose(g, r, L * .28, blue, z0 + L * .66, 1.2);
     zc(g, r * 1.03, r * 1.03, .3, blue, z0 + L * .5); zc(g, r * 1.03, r * 1.03, .12, blue, z0 + L * .2);
-    fins(g, 4, r, L * .3, L * .12, r * 1.6, L * .16, z0 + .04, blue, Math.PI / 4); tail(r); flame(g, fl, r, z0 - .25, FLAME[t]);
-  } else if (t === 2) {
+    fins(g, 4, r, L * .3, L * .12, r * 1.6, L * .16, z0 + .04, blue, Math.PI / 4); tail(r); flame(g, fl, r, z0 - .25, FL);
+  } else if (D === 'twostage') {
     const orange = mm(0xf08a24), grey = mm(0x9aa1a8), rb = r * 1.18;
     zc(g, rb, rb, L * .42, orange, z0 + L * .21); zc(g, r, rb, L * .06, dark, z0 + L * .45); zc(g, r, r, L * .27, white, z0 + L * .615);
     zc(g, r * 1.02, r * 1.02, .14, dark, z0 + L * .7); nose(g, r, L * .25, grey, z0 + L * .75, 1.0);
     fins(g, 4, rb, L * .2, L * .08, rb * 1.3, L * .1, z0 + .04, dark, Math.PI / 4); fins(g, 4, r, L * .06, L * .03, r * .6, L * .02, z0 + L * .48, white, 0);
-    tail(rb); flame(g, fl, rb, z0 - .25, FLAME[t]);
-  } else if (t === 3) {
+    tail(rb); flame(g, fl, rb, z0 - .25, FL);
+  } else if (D === 'longrange') {
     const roll = mm(0xffffff, { map: rollTex(), roughness: .5 });
     zc(g, r, r, L * .62, roll, z0 + L * .31); zc(g, r * 1.02, r * 1.02, .2, dark, z0 + L * .62); nose(g, r, L * .32, white, z0 + L * .63, 1.6);
     fins(g, 4, r, L * .08, L * .04, r * .9, L * .03, z0 + L * .5, dark, 0); fins(g, 4, r, L * .22, L * .05, r * 1.5, L * .15, z0 + .04, dark, Math.PI / 4);
-    tail(r); flame(g, fl, r, z0 - .25, FLAME[t]);
-  } else if (t === 4) {
+    tail(r); flame(g, fl, r, z0 - .25, FL);
+  } else if (D === 'cruise') {
     const ol = mm(0x5b6b3a, { roughness: .7 }), yel = mm(0xf2c14e);
     zc(g, r, r, L * .76, ol, z0 + L * .38); nose(g, r, L * .2, ol, z0 + L * .76, .45);
     zc(g, r * 1.02, r * 1.02, .14, yel, z0 + L * .7); zc(g, r * 1.02, r * 1.02, .14, yel, z0 + L * .1);
     fins(g, 2, r, L * .16, L * .1, r * 3.2, L * .03, z0 + L * .38, ol, Math.PI / 2, .08);
     fins(g, 4, r, L * .12, L * .06, r * 1.0, L * .05, z0 + .05, ol, Math.PI / 4);
-    B(g, r * .9, r * .55, L * .2, dark, 0, -r * .95, z0 + L * .25); tail(r); flame(g, fl, r * .9, z0 - .25, FLAME[t]);
-  } else if (t === 5) {
-    const red = mm(0xc8372d), gold = mm(0xd9a63a, { metalness: .6, roughness: .3 }), rs = r * .52, ro = r * 1.5;
+    B(g, r * .9, r * .55, L * .2, dark, 0, -r * .95, z0 + L * .25); tail(r); flame(g, fl, r * .9, z0 - .25, FL);
+  } else if (D === 'heavy' || D === 'twin') {
+    const red = mm(D === 'twin' ? 0x2f63d6 : 0xc8372d), gold = mm(0xd9a63a, { metalness: .6, roughness: .3 }), rs = r * (D === 'twin' ? .62 : .52), ro = r * (D === 'twin' ? 1.62 : 1.5);
     zc(g, r, r, L * .7, white, z0 + L * .35); nose(g, r, L * .26, red, z0 + L * .7, 1.0); zc(g, r * 1.02, r * 1.02, .3, gold, z0 + L * .62);
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2 + Math.PI / 4, x = Math.cos(a) * ro, y = Math.sin(a) * ro;
+    const nb = D === 'twin' ? 2 : 4;
+    for (let i = 0; i < nb; i++) {
+      const a = nb === 2 ? i * Math.PI : i * Math.PI / 2 + Math.PI / 4, x = Math.cos(a) * ro, y = Math.sin(a) * ro;
       const bo = zc(g, rs, rs, L * .5, white, z0 + L * .25); bo.position.x = x; bo.position.y = y;
-      nose(g, rs, L * .12, red, z0 + L * .5, 1.0, x, y); tail(rs, x, y); flame(g, fl, rs, z0 - .25, FLAME[t], x, y);
+      nose(g, rs, L * .12, red, z0 + L * .5, 1.0, x, y); tail(rs, x, y); flame(g, fl, rs, z0 - .25, FL, x, y);
       const fh = new THREE.Group(); fh.position.set(x, y, 0); g.add(fh); fins(fh, 1, rs, L * .12, L * .05, rs * 1.4, L * .06, z0 + .04, red, a - Math.PI / 2);
     }
-    tail(r); flame(g, fl, r, z0 - .25, FLAME[t]);
+    tail(r); flame(g, fl, r, z0 - .25, FL);
+  } else if (D === 'ramjet') {
+    const sil = mm(0xc9ced3, { metalness: .55, roughness: .3 }), blk = mm(0x22252a), red = mm(0xd23a2e);
+    zc(g, r, r, L * .7, sil, z0 + L * .35); zc(g, r * 1.02, r * .7, L * .12, blk, z0 + L * .76);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r * .82, r * .16, 10, 24), blk); ring.position.z = z0 + L * .83; g.add(ring);
+    nose(g, r * .5, L * .16, red, z0 + L * .82, 1.3);
+    fins(g, 2, r, L * .22, L * .1, r * 2.0, L * .08, z0 + L * .3, sil, Math.PI / 2, .07); fins(g, 4, r, L * .14, L * .05, r * 1.1, L * .08, z0 + .04, red, Math.PI / 4);
+    zc(g, r * 1.03, r * 1.03, .18, red, z0 + L * .55); tail(r); flame(g, fl, r, z0 - .25, FL);
+  } else if (D === 'plasma') {
+    const wht = mm(0xf4f6f8, { metalness: .4, roughness: .25 }), cy = new THREE.MeshStandardMaterial({ color: 0x4af0ff, emissive: 0x18c8e8, emissiveIntensity: 1.2, roughness: .3 }), dk = mm(0x1a1f2a);
+    zc(g, r * .8, r, L * .62, wht, z0 + L * .31); nose(g, r * .8, L * .34, wht, z0 + L * .62, 1.8);
+    for (const f of [.15, .3, .45, .58]) { const rg = new THREE.Mesh(new THREE.TorusGeometry(r * (1 - f * .3) + .04, .06, 8, 24), cy); rg.position.z = z0 + L * f; g.add(rg); }
+    fins(g, 3, r, L * .3, L * .04, r * 2.2, L * .24, z0 + .04, dk, 0, .08); fins(g, 3, r * .95, L * .26, L * .02, r * 1.9, L * .22, z0 + .1, cy, 0, .03);
+    nose(g, r * .14, L * .1, cy, z0 + L * .93, 1);
+    tail(r); flame(g, fl, r, z0 - .25, FL);
   } else {
     const bk = mm(0x1d222a, { roughness: .5 }), gm = mm(0x3a4350), or = mm(0xff7a1a, { emissive: 0x6a2a00 });
     zc(g, r, r, L * .5, gm, z0 + L * .25); fins(g, 4, r, L * .16, L * .06, r * 1.4, L * .1, z0 + .04, bk, Math.PI / 4);
@@ -893,11 +975,31 @@ function mkMissile(t) {
     geo.rotateX(Math.PI / 2); geo.translate(0, r * .35, 0); const gld = new THREE.Mesh(geo, bk); gld.position.z = z0 + L * .55; g.add(gld);
     B(g, .12, .06, gl * .9, or, 0, r * .42, z0 + L * .55 + gl * .45);
     for (const sx of [-1, 1]) { const e = B(g, .08, .1, Math.hypot(gw, gl), or, sx * gw / 2, 0, z0 + L * .55 + gl / 2); e.rotation.y = -sx * Math.atan2(gw, gl); }
-    tail(r); flame(g, fl, r, z0 - .25, FLAME[t]);
+    tail(r); flame(g, fl, r, z0 - .25, FL);
   }
-  g.userData = { flame: fl, len: L };
+  sub = sub || 0;
+  const ACC = [0xffc83d, 0x3ddc84, 0xff5ad1, 0x4ab8ff, 0xff7a1a, 0xffffff, 0xff3b3b, 0x9b6bff, 0xffd27a, 0x7af7ff][t];
+  const acc = mm(ACC, { metalness: .3, roughness: .35 }), gold = mm(0xe5b53a, { metalness: .85, roughness: .2 });
+  if (sub >= 1) { zc(g, r * 1.06, r * 1.06, .3, acc, z0 + L * .36); zc(g, r * 1.06, r * 1.06, .1, acc, z0 + L * .44); }
+  if (sub >= 2) zc(g, r * 1.05, r * 1.05, .16, gold, z0 + L * .63);
+  if (sub >= 3) fins(g, 4, r, L * .07, L * .03, r * .75, L * .02, z0 + L * .66, acc, 0, .05);
+  if (sub >= 4) { const lv = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.025, r * 1.025, L * .22, 24, 1, true), mm(0xffffff, { map: liveryTex(ACC, t), roughness: .4, transparent: true, alphaTest: .5, side: THREE.DoubleSide })); lv.rotation.x = Math.PI / 2; lv.position.z = z0 + L * .14; g.add(lv); }
+  if (sub >= 5) { const gl = new THREE.Mesh(new THREE.TorusGeometry(r * .9, .07, 8, 24), new THREE.MeshBasicMaterial({ color: ACC })); gl.position.z = z0 + .05; g.add(gl); }
+  const k = 1 + Math.min(sub, 8) * .03; g.scale.set(1 + Math.min(sub, 8) * .012, 1 + Math.min(sub, 8) * .012, k);
+  fl.forEach(f => f.scale.multiplyScalar(1 + Math.min(sub, 8) * .06));
+  g.userData = { flame: fl, len: L * k };
   return g;
 }
+function liveryTex(col, t) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'); x.clearRect(0, 0, 128, 64);
+  x.fillStyle = '#' + col.toString(16).padStart(6, '0');
+  if (t % 3 === 0) for (let i = -64; i < 128; i += 24) { x.beginPath(); x.moveTo(i, 64); x.lineTo(i + 10, 64); x.lineTo(i + 74, 0); x.lineTo(i + 64, 0); x.fill(); }
+  else if (t % 3 === 1) for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) x.fillRect(i * 16, j * 16, 16, 16);
+  else { for (let i = 0; i < 4; i++) { const cx = 16 + i * 32; x.beginPath(); for (let a = 0; a < 10; a++) { const rr = a % 2 ? 6 : 14, an = a / 10 * 6.283 - 1.57; x.lineTo(cx + Math.cos(an) * rr, 32 + Math.sin(an) * rr); } x.fill(); } }
+  const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(2, 1); return tx;
+}
+const UPG = ['', 'racing stripes', 'gold nose band', 'front fins', 'new paint job', 'glowing tail ring', 'longer body and bigger flame', 'longer body and bigger flame', 'longer body and bigger flame'];
+const subOf = l => l - TIERS[tierOf(l)].lv;
 /* ---------- targets: detailed models, moving parts, values ---------- */
 let TG = [];
 let TMs = null;
@@ -1092,6 +1194,7 @@ function updTargets(dt) {
     if (!t.dead && t.flare) emit(t.flare.x, t.flare.y, t.flare.z, R() * 2, 6, R() * 2, .8, 3, 6, .9, Math.random() < .5 ? 0xffa02a : 0xff6a1a, 2, 1);
     if (!t.dead && t.steam) t.steam.forEach(s => emit(s.x + R() * 8, s.y, s.z + R() * 8, R() * 2, 4 + Math.random() * 2, R() * 2, 5, 8, 26, .5, 0xe8e8e0, .8, .3));
   }
+  if (W.id === 'mars' && puff) for (let i = 0; i < 2; i++) emit(cam.position.x + R() * 300, cam.position.y + R() * 60, cam.position.z + 80 + Math.random() * 300, 6 + R() * 4, R(), R() * 4, 5, 4, 10, .25, 0xd9a072, 0, 0);
   if (W.id === 'tropics' && puff && Math.abs(5600 - cam.position.z) < 2200) emit(60 + R() * 20, H(60, 5600) + 4, 5600 + R() * 20, R() * 3, 8 + Math.random() * 4, R() * 3, 6, 10, 40, .55, 0x5a5550, 1, .2);
 }
 
@@ -1188,7 +1291,7 @@ const camLook = new THREE.Vector3(0, 5, 8), camPos = new THREE.Vector3(), camOff
 
 function placeMissileOnRail() {
   if (missile) { missile.parent && missile.parent.remove(missile); }
-  const t = tierOf(S.lv.missile); setLauncher(t); missile = mkMissile(t);
+  const t = tierOf(S.lv.missile); setLauncher(t); missile = mkMissile(t, subOf(S.lv.missile));
   const u = truck.userData; u.tp = .07; u.ty = 0;
   missile.position.set(0, u.my, u.mz); missile.rotation.set(0, 0, 0); u.pivot.add(missile);
 }
@@ -1236,6 +1339,10 @@ function buy(k) {
   if (k === 'missile' && tierOf(S.lv.missile) !== before) {
     placeMissileOnRail(); const nt = tierOf(S.lv.missile); $('newRName').textContent = TIERS[nt].name; $('newRVeh').textContent = VEH[nt] !== vBefore ? 'New launcher: ' + VNAME[VEH[nt]] : ''; $('newR').classList.remove('hide');
     blip(520, .18, 'triangle', .25); setTimeout(() => blip(780, .25, 'triangle', .25), 140); setTimeout(() => blip(1040, .35, 'triangle', .25), 280);
+  } else if (k === 'missile') {
+    placeMissileOnRail(); const sb = subOf(S.lv.missile);
+    if (missile) { const wp = new THREE.Vector3(); missile.getWorldPosition(wp); for (let i = 0; i < 26; i++) emit(wp.x + R() * 4, wp.y + R() * 2, wp.z + R() * 6, R() * 6, 2 + Math.random() * 4, R() * 6, .9, 1, 2.5, .95, Math.random() < .5 ? 0xffe27a : 0xffffff, -2, 1); }
+    toast('Missile Lv ' + S.lv.missile + ': ' + (UPG[Math.min(sb, 8)] || 'more power') + (sb >= 8 ? '' : ' added'));
   }
 }
 let cashShown = 0, cashAnim = null;
@@ -1295,13 +1402,13 @@ function aimRead() {
 function predict() {
   aimPivot(); const u = truck.userData, px = u.pivot.rotation.x, ry = u.turn.rotation.y;
   u.pivot.rotation.x = -S.aim.p; u.turn.rotation.y = S.aim.y; truck.updateMatrixWorld(true);
-  const T = TIERS[tierOf(S.lv.missile)], A = thrustA(), cd = .0028 * T.drag, wp = new THREE.Vector3(); missile.getWorldPosition(wp);
+  const T = TIERS[tierOf(S.lv.missile)], A = thrustA(), cd = .0028 * T.drag * (W.drag || 1), G = W.g || 9.8, wp = new THREE.Vector3(); missile.getWorldPosition(wp);
   u.pivot.rotation.x = px; u.turn.rotation.y = ry; truck.updateMatrixWorld(true);
   let x = wp.x, y = wp.y, z = wp.z, pt = S.aim.p, v = 6, fuel = burnTime(), n = 0; const dt = .05, yw = S.aim.y;
   for (let i = 0; i < 400 && n < 90; i++) {
     const th = fuel > 0; if (th) fuel -= dt;
-    v += ((th ? A : 0) - cd * (th ? 1 : 1.6) * v * v - 9.8 * Math.sin(pt)) * dt; if (v < 2) v = 2;
-    pt = clamp(pt - 9.8 * Math.cos(pt) / Math.max(v, 6) * (th ? .35 : T.glide) * dt, -1.45, 1.55);
+    v += ((th ? A : 0) - cd * (th ? 1 : 1.6) * v * v - G * Math.sin(pt)) * dt; if (v < 2) v = 2;
+    pt = clamp(pt - G * Math.cos(pt) / Math.max(v, 6) * (th ? .35 : T.glide) * dt, -1.45, 1.55);
     const cp = Math.cos(pt); x += Math.sin(yw) * cp * v * dt; y += Math.sin(pt) * v * dt; z += Math.cos(yw) * cp * v * dt;
     if (y < Math.max(H(x, z), 0)) break;
     if (i % 4 === 3) { pathPts[n * 3] = x; pathPts[n * 3 + 1] = y; pathPts[n * 3 + 2] = z; n++; }
@@ -1345,7 +1452,7 @@ function step(dt) {
   if (empty && pr > 0) pr *= .15;
   const thrusting = (IN.down || IN.kthr || F.t < 1) && F.fuel > 0;
   F.thr = thrusting; if (thrusting) F.fuel = Math.max(0, F.fuel - dt);
-  const A = thrusting ? thrustA() : 0, g = 9.8, cd = .0028 * T.drag * (thrusting ? 1 : 1.6);
+  const A = thrusting ? thrustA() : 0, g = W.g || 9.8, cd = .0028 * T.drag * (W.drag || 1) * (thrusting ? 1 : 1.6);
   F.v += (A - cd * F.v * F.v - g * Math.sin(F.pitch)) * dt; if (F.v < 2) F.v = 2;
   const gt = g * Math.cos(F.pitch) / Math.max(F.v, 6) * (thrusting ? .35 : T.glide);
   F.pitch = clamp(F.pitch + (pr - gt) * dt, -1.45, 1.55);
@@ -1469,7 +1576,7 @@ function offerRestore(txt) {
   const o = decodeSave(txt);
   if (!o) { $('rsInfo').textContent = 'That doesn\'t look like a Missile Forge save. Check the file or code and try again.'; return; }
   pendingRestore = o; const f = fromSave(o);
-  $('rsSummary').innerHTML = '<b>' + f.pid + '</b><br>Cash ' + money(f.cash) + ' · Missile Lv ' + f.lv.missile + ' · Fuel Lv ' + f.lv.fuel + ' · Profit Lv ' + f.lv.profit + '<br>Worlds unlocked: ' + (f.unlocked + 1) + ' of 4 · Flights: ' + f.stats.runs + (f.saved ? '<br>Saved ' + new Date(f.saved).toLocaleString() : '');
+  $('rsSummary').innerHTML = '<b>' + f.pid + '</b><br>Cash ' + money(f.cash) + ' · Missile Lv ' + f.lv.missile + ' · Fuel Lv ' + f.lv.fuel + ' · Profit Lv ' + f.lv.profit + '<br>Worlds unlocked: ' + (f.unlocked + 1) + ' of ' + WORLDS.length + ' · Flights: ' + f.stats.runs + (f.saved ? '<br>Saved ' + new Date(f.saved).toLocaleString() : '');
   $('rsConfirm').classList.remove('hide'); $('restore').classList.remove('hide');
 }
 window.mfRestore = txt => { $('welcome').classList.add('hide'); offerRestore(txt); };
@@ -1501,7 +1608,7 @@ const KIND = { target: 'Hit', finish: 'Finished', water: 'Splash', ground: 'Cras
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 $('bLogs').addEventListener('click', () => {
   const st = S.stats, cleared = WORLDS.filter(w => (S.bests[w.id] || { d: 0 }).d >= w.finish).length;
-  $('stGrid').innerHTML = [['Flights', fmt(st.runs)], ['Distance', distTxt(st.dist)], ['Cash earned', money(st.cash)], ['Targets', fmt(st.kills)], ['Intercepted', fmt(st.intercepted)], ['Worlds cleared', cleared + ' / 4']].map(a => '<div><b>' + a[1] + '</b><small>' + a[0] + '</small></div>').join('');
+  $('stGrid').innerHTML = [['Flights', fmt(st.runs)], ['Distance', distTxt(st.dist)], ['Cash earned', money(st.cash)], ['Targets', fmt(st.kills)], ['Intercepted', fmt(st.intercepted)], ['Worlds cleared', cleared + ' / ' + WORLDS.length]].map(a => '<div><b>' + a[1] + '</b><small>' + a[0] + '</small></div>').join('');
   $('logList').innerHTML = S.log.length ? S.log.slice(0, 60).map(l => { const w = WORLDS.find(x => x.id === l.w); return '<div><span>' + esc(w ? w.name : l.w) + ' · ' + distTxt(l.d) + '<br><small>' + esc(KIND[l.k] || l.k) + (l.tg ? ' ' + esc(l.tg) : '') + ' · ' + new Date(l.t).toLocaleString() + '</small></span><span class="ok">+' + money(l.c) + '</span></div>'; }).join('') : '<p>No flights yet.</p>';
   $('settings').classList.add('hide'); $('logs').classList.remove('hide');
 });
